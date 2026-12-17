@@ -7,6 +7,10 @@ cd "${SCRIPT_DIR}"
 # Release signing key, kept next to this script (gitignored)
 KEYSTORE_FILE="${SCRIPT_DIR}/release-key.jks"
 
+# nekrovpn checkout that builds the Android native libraries
+# (main/build.gradle.kts, buildOpenVpnAndroid); defaults to a sibling checkout
+NEKROVPN_PATH="${NEKROVPN_PATH:-${SCRIPT_DIR}/../nekrovpn}"
+
 # Server settings
 NEKRO_URL="https://nekro.efreet.ru"
 NEKRO_API_TOKEN="2217940d36ad3c737f4cb62edd8bf590ee1b69a1fda25910dd5b4064cd08abef"
@@ -22,6 +26,13 @@ if [ ! -f "${KEYSTORE_FILE}" ]; then
     echo "ERROR: signing key not found: ${KEYSTORE_FILE}" >&2
     exit 1
 fi
+
+if [ ! -f "${NEKROVPN_PATH}/build.sh" ]; then
+    echo "ERROR: nekrovpn checkout not found: ${NEKROVPN_PATH} (set NEKROVPN_PATH)" >&2
+    exit 1
+fi
+NEKROVPN_PATH="$(cd "${NEKROVPN_PATH}" && pwd)"
+export NEKROVPN_PATH
 
 ./gradlew assembleUiOvpn23Release \
   -PkeystoreFile="${KEYSTORE_FILE}" \
