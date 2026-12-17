@@ -1,6 +1,12 @@
 #!/bin/bash
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "${SCRIPT_DIR}"
+
+# Release signing key, kept next to this script (gitignored)
+KEYSTORE_FILE="${SCRIPT_DIR}/release-key.jks"
+
 # Server settings
 NEKRO_URL="https://nekro.efreet.ru"
 NEKRO_API_TOKEN="2217940d36ad3c737f4cb62edd8bf590ee1b69a1fda25910dd5b4064cd08abef"
@@ -12,8 +18,13 @@ for arg in "$@"; do
     esac
 done
 
+if [ ! -f "${KEYSTORE_FILE}" ]; then
+    echo "ERROR: signing key not found: ${KEYSTORE_FILE}" >&2
+    exit 1
+fi
+
 ./gradlew assembleUiOvpn23Release \
-  -PkeystoreFile=/Users/fluder/git/ics-openvpn/release-key.jks \
+  -PkeystoreFile="${KEYSTORE_FILE}" \
   -PkeystorePassword=android \
   -PkeystoreAliasPassword=android \
   -PkeystoreAlias=release
